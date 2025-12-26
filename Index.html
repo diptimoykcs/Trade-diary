@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pro Max Trade Diary - Firebase</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#020617;
+  font-family:Arial,sans-serif;
+  color:#e5e7eb;
+}
+.card{
+  width:340px;
+  background:#020617;
+  border:1px solid #1f2937;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 0 40px rgba(59,130,246,.35);
+}
+h2{text-align:center;margin-bottom:14px}
+input{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  background:#020617;
+  border:1px solid #1f2937;
+  border-radius:10px;
+  color:#e5e7eb;
+}
+input:focus{
+  outline:none;
+  border-color:#3b82f6;
+  box-shadow:0 0 10px rgba(59,130,246,.5);
+}
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:999px;
+  background:#3b82f6;
+  color:#fff;
+  font-weight:600;
+  margin-bottom:8px;
+}
+#status{
+  text-align:center;
+  font-size:12px;
+  color:#a7f3d0;
+  min-height:16px;
+}
+#app{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN / REGISTER -->
+<div class="card" id="loginCard">
+  <h2>PRO MAX LOGIN</h2>
+
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="register()">Register</button>
+  <button onclick="login()">Login</button>
+
+  <div id="status"></div>
+</div>
+
+<!-- APP AFTER LOGIN -->
+<div class="card" id="app">
+  <h2>Trade Test</h2>
+
+  <button onclick="testSave()">Save Test Trade</button>
+  <div id="status2"></div>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+
+/* ===== IMPORTS ===== */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getFirestore, collection, addDoc }
+from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+/* ===== CONFIG ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAmrmgcjHVdGXJLX9KdqMg-WpTG-HNqv6E",
+  authDomain: "tradedairy-4f217.firebaseapp.com",
+  projectId: "tradedairy-4f217",
+  storageBucket: "tradedairy-4f217.appspot.com",
+  messagingSenderId: "163732509364",
+  appId: "1:163732509364:web:07e61cf9e144d649a9fde1"
+};
+
+/* ===== INIT ===== */
+initializeApp(firebaseConfig);
+const auth = getAuth();
+const db = getFirestore();
+
+/* ===== REGISTER ===== */
+window.register = async () => {
+  try{
+    await createUserWithEmailAndPassword(auth, email.value, password.value);
+    status.innerText = "Registered successfully";
+  }catch(e){
+    status.innerText = e.message;
+  }
+};
+
+/* ===== LOGIN ===== */
+window.login = async () => {
+  try{
+    await signInWithEmailAndPassword(auth, email.value, password.value);
+    loginCard.style.display="none";
+    app.style.display="block";
+  }catch(e){
+    status.innerText = e.message;
+  }
+};
+
+/* ===== SAVE TRADE ===== */
+async function saveTrade(trade){
+  const user = auth.currentUser;
+  if(!user) return alert("Not logged in");
+
+  await addDoc(
+    collection(db,"users",user.uid,"trades"),
+    trade
+  );
+}
+
+/* ===== TEST BUTTON ===== */
+window.testSave = async () => {
+  await saveTrade({
+    symbol:"NIFTY",
+    entry:100,
+    exit:150,
+    qty:75,
+    pnl:3750,
+    time:Date.now()
+  });
+  status2.innerText="Trade saved ONLINE";
+};
+
+</script>
+
+</body>
+</html>
